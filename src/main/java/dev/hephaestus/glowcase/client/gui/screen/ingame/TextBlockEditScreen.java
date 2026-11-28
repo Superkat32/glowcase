@@ -50,8 +50,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 	private UndoRedoButtonsWidget undoRedoButtons;
 	private HexColorEditBox colorEntryWidget;
 	private HexColorEditBox backgroundColorEntryWidget;
-//	private IconButtonWidget undoButton;
-//	private IconButtonWidget redoButton;
 
 	private ColorPickerWidget colorPickerWidget;
 	private SuggestionListWidget<Identifier> fontSuggestionWidget; // TODO - Preview font beside name :)
@@ -116,29 +114,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 
 		this.undoRedoButtons = UndoRedoButtonsWidget.builder(this.glowcaseEditBox).build();
 
-//		this.undoButton = IconButtonWidget
-//			.builder(Glowcase.id("text_editor/undo"),button -> this.glowcaseEditBox.undo())
-//			.dimensions(0, 0, 20, 20, 8, 8)
-////			.renderBackground(false)
-//			.build();
-//		this.undoButton.setTooltip(
-//			Tooltip.create(
-//				Component.literal("Text Undo (Ctrl+Z)")
-//			)
-//		);
-//
-//		this.redoButton = IconButtonWidget
-//			.builder(Glowcase.id("text_editor/redo"), button -> this.glowcaseEditBox.redo())
-//			.dimensions(0, 0, 20, 20, 8, 8)
-////			.renderBackground(false)
-//			.build();
-//		this.redoButton.setTooltip(
-//			Tooltip.create(
-//				Component.literal("Text Redo (Ctrl+Y, Ctrl+Shift+Z)")
-//			)
-//		);
-//		this.redoButton.active = false;
-
 		EditableSliderWidget scaleSlider = EditableSliderWidget.builder(
 				this.font, this.textBlockEntity.scale, 0.125f, 16,
 				aFloat -> Component.translatable("gui.glowcase.scale_value", aFloat),
@@ -176,8 +151,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 			.build();
 		this.backgroundColorEntryWidget.setTooltip(Tooltip.create(Component.translatable("gui.glowcase.background_color")));
 
-//		this.addRenderableWidget(this.undoButton);
-//		this.addRenderableWidget(this.redoButton);
 		this.addRenderableWidget(this.undoRedoButtons);
 		this.addRenderableWidget(scaleSlider);
 		this.initFormattingButtons(0, 0, 0);
@@ -185,8 +158,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		this.addRenderableWidget(this.backgroundColorEntryWidget);
 
 		LinearLayout editTabLayout = LinearLayout.horizontal().spacing(2);
-//		editTabLayout.addChild(this.undoButton);
-//		editTabLayout.addChild(this.redoButton, LayoutSettings.defaults().paddingRight(6));
 		editTabLayout.addChild(this.undoRedoButtons, LayoutSettings.defaults().paddingRight(6));
 		editTabLayout.addChild(scaleSlider, LayoutSettings.defaults().paddingRight(6));
 		for (Button formattingButton : this.formattingButtons) {
@@ -199,8 +170,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		FrameLayout.centerInRectangle(editTabLayout, 0, firstRowY, this.width, firstRowY); // Finish positioning
 
 		List<AbstractWidget> editTabWidgets = new ArrayList<>(this.formattingButtons);
-//		editTabWidgets.add(this.undoButton);
-//		editTabWidgets.add(this.redoButton);
 		editTabWidgets.add(this.undoRedoButtons);
 		editTabWidgets.add(scaleSlider);
 		editTabWidgets.add(this.colorEntryWidget);
@@ -281,7 +250,7 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 				this.glowcaseEditBox.setTextShadow(shadow);
 			}
 		);
-		textShadowButton.setWidth(100);
+		this.textShadowButton.setWidth(100);
 
 		this.insertFontButton = IconButtonWidget.builder(Component.literal("Aa"), button -> {
 				this.fontSuggestionWidget.setPosition(this.insertFontButton.getRight() - 200, this.insertFontButton.getBottom());
@@ -326,38 +295,38 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 			})
 			.build();
 
-		this.addRenderableWidget(zFrontButton);
-		this.addRenderableWidget(zCenterButton);
-		this.addRenderableWidget(zBackButton);
-		this.addRenderableWidget(anchorGrid);
-		this.addRenderableWidget(textShadowButton);
+		this.addRenderableWidget(this.zFrontButton);
+		this.addRenderableWidget(this.zCenterButton);
+		this.addRenderableWidget(this.zBackButton);
+		this.addRenderableWidget(this.anchorGrid);
+		this.addRenderableWidget(this.textShadowButton);
 
-		this.addRenderableWidget(offsetWidgets);
-		this.addRenderableWidget(rotationWidgets);
-		this.addRenderableWidget(insertFontButton);
+		this.addRenderableWidget(this.offsetWidgets);
+		this.addRenderableWidget(this.rotationWidgets);
+		this.addRenderableWidget(this.insertFontButton);
 
 		LinearLayout viewTabFirstRowLayout = LinearLayout.horizontal().spacing(2);
 		viewTabFirstRowLayout.addChild(this.justifyLeftButton);
 		viewTabFirstRowLayout.addChild(this.justifyCenterButton, LayoutSettings.defaults().paddingLeft(-2));
 		viewTabFirstRowLayout.addChild(this.justifyRightButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(4));
-		viewTabFirstRowLayout.addChild(zFrontButton);
-		viewTabFirstRowLayout.addChild(zCenterButton, LayoutSettings.defaults().paddingLeft(-2));
-		viewTabFirstRowLayout.addChild(zBackButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(2));
-		viewTabFirstRowLayout.addChild(anchorGrid, LayoutSettings.defaults().paddingRight(4));
-		viewTabFirstRowLayout.addChild(textShadowButton);
+		viewTabFirstRowLayout.addChild(this.zFrontButton);
+		viewTabFirstRowLayout.addChild(this.zCenterButton, LayoutSettings.defaults().paddingLeft(-2));
+		viewTabFirstRowLayout.addChild(this.zBackButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(2));
+		viewTabFirstRowLayout.addChild(this.anchorGrid, LayoutSettings.defaults().paddingRight(4));
+		viewTabFirstRowLayout.addChild(this.textShadowButton);
 
 		viewTabFirstRowLayout.arrangeElements(); // Setup initial positioning
 		FrameLayout.centerInRectangle(viewTabFirstRowLayout, 0, firstRowY, this.width, 42); // Finish positioning
 
-		rotationWidgets.setPosition(anchorGrid.getX() - 4 - rotationWidgets.getWidth(), secondRowY);
-		offsetWidgets.setPosition(rotationWidgets.getX() - 4 - offsetWidgets.getWidth(), secondRowY);
-		insertFontButton.setPosition(anchorGrid.getRight() + 6, secondRowY);
+		this.rotationWidgets.setPosition(this.anchorGrid.getX() - 4 - this.rotationWidgets.getWidth(), secondRowY);
+		this.offsetWidgets.setPosition(this.rotationWidgets.getX() - 4 - this.offsetWidgets.getWidth(), secondRowY);
+		this.insertFontButton.setPosition(this.anchorGrid.getRight() + 6, secondRowY);
 
 		return List.of(
-			justifyRightButton, justifyCenterButton, justifyLeftButton,
-			zFrontButton, zCenterButton, zBackButton,
-			anchorGrid, textShadowButton,
-			offsetWidgets, rotationWidgets, insertFontButton
+			this.justifyRightButton, this.justifyCenterButton, this.justifyLeftButton,
+			this.zFrontButton, this.zCenterButton, this.zBackButton,
+			this.anchorGrid, this.textShadowButton,
+			this.offsetWidgets, this.rotationWidgets, this.insertFontButton
 		);
 	}
 

@@ -60,7 +60,7 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 			.build();
 		this.undoButton.setTooltip(
 			Tooltip.create(
-				Component.literal("Text Undo (Ctrl+Z)")
+				Component.translatable("gui.glowcase.text_undo")
 			)
 		);
 
@@ -71,7 +71,7 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 			.build();
 		this.redoButton.setTooltip(
 			Tooltip.create(
-				Component.literal("Text Redo (Ctrl+Y, Ctrl+Shift+Z)")
+				Component.translatable("gui.glowcase.text_redo")
 			)
 		);
 

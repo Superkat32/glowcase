@@ -56,8 +56,6 @@ public class NoteEditScreen extends TextEditorScreen {
 	private GlowcaseMultilineEditBox glowcaseEditBox;
 	private UndoRedoButtonsWidget undoRedoButtons;
 	private Button doneAndCancelButton;
-//	private IconButtonWidget undoButton;
-//	private IconButtonWidget redoButton;
 
 	private List<AbstractWidget> signingWidgets;
 	private GlowcaseEditBox titleEditBox;
@@ -132,37 +130,6 @@ public class NoteEditScreen extends TextEditorScreen {
 			.setUnactiveColor(NoteTextColorResource.UNDO_UNACTIVE_COLOR)
 			.build();
 
-//		this.undoButton = IconButtonWidget
-//			.builder(Glowcase.id("text_editor/undo"),button -> this.glowcaseEditBox.undo())
-//			.dimensions(
-//				this.width / 2 - BG_WIDTH / 2,
-//				height / 2 - BG_HEIGHT / 2 - offset - 20 - 4,
-//				20, 20, 8, 8
-//			)
-////			.renderBackground(false)
-//			.build();
-//		this.undoButton.setTooltip(
-//			Tooltip.create(
-//				Component.literal("Text Undo (Ctrl+Z)")
-//			)
-//		);
-//
-//		this.redoButton = IconButtonWidget
-//			.builder(Glowcase.id("text_editor/redo"), button -> this.glowcaseEditBox.redo())
-//			.dimensions(
-//				this.width / 2 - BG_WIDTH / 2 + 22,
-//				height / 2 - BG_HEIGHT / 2 - offset - 20 - 4,
-//				20, 20, 8, 8
-//			)
-////			.renderBackground(false)
-//			.build();
-//		this.redoButton.setTooltip(
-//			Tooltip.create(
-//				Component.literal("Text Redo (Ctrl+Y, Ctrl+Shift+Z)")
-//			)
-//		);
-//		this.redoButton.active = false;
-
 
 		this.initJustifyButtons(
 			this.width / 2 - BG_WIDTH / 2,
@@ -225,10 +192,10 @@ public class NoteEditScreen extends TextEditorScreen {
 		this.addRenderableWidget(this.undoRedoButtons);
 		this.addRenderableWidget(this.doneAndCancelButton);
 		this.addRenderableWidget(this.signAndFinalizeButton);
-//		this.addRenderableWidget(this.undoButton);
-//		this.addRenderableWidget(this.redoButton);
+
 		this.editingWidgets = new ArrayList<>();
 		this.editingWidgets.add(this.glowcaseEditBox);
+		this.editingWidgets.add(this.undoRedoButtons);
 		this.editingWidgets.add(this.justifyLeftButton);
 		this.editingWidgets.add(this.justifyCenterButton);
 		this.editingWidgets.add(this.justifyRightButton);
