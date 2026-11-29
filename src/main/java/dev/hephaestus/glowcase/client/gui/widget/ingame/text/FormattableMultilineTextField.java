@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.hephaestus.glowcase.client.undo.TextUndoHistory;
 import dev.hephaestus.glowcase.client.undo.action.GroupInsertTextUndoAction;
 import dev.hephaestus.glowcase.client.undo.action.InsertTextUndoAction;
-import dev.hephaestus.glowcase.client.undo.action.SetValueUndoAction;
 import dev.hephaestus.glowcase.util.TextJustify;
 import eu.pb4.placeholders.api.ParserContext;
 import eu.pb4.placeholders.api.parsers.NodeParser;
