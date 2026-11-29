@@ -59,6 +59,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	// Used to prevent issues when quickly switching between typing and backspacing
 	public boolean activeActionsHasSelections = false;
 	public boolean trackingInputs = false;
+	// Used for tag inserts to bypassing the normal save activations on tracked inputs
+	public boolean groupingTrackedInputs = false;
 	public int ticksSinceActiveActionUpdate = 0;
 
 	public FormattableMultilineTextField(Font font, List<Component> parsedLines, int x, int width, int sideAlignmentPadding, Consumer<List<Component>> parsedUpdateListener) {
@@ -102,7 +104,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	}
 
 	public void trackInput(String input) {
-		// Don't track deleting literally nothing for an empty value
+		// Don't track deleting literally nothing from an empty text
 		if (input.isEmpty() && this.value().isEmpty()) return;
 
 		InsertTextUndoAction action = new InsertTextUndoAction(
@@ -126,6 +128,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	}
 
 	public boolean shouldSnapshotActiveActions(String input) {
+		if (this.isGroupingTrackedInputs()) return false;
 		return SNAPSHOT_ACTIVATING_CHARACTERS.contains(input)
 			|| (this.hasSelection() && this.getSelectedText().length() >= 2);
 	}
@@ -162,28 +165,56 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		String closeTag = "</" + tagName + ">";
 
 		if (this.hasSelection()) {
-			String oldValue = this.value();
+			if (this.shouldTrackInputs()) this.startGroupingTrackedInputs();
 
-			StringView selectedView = this.getSelected();
-			String beforeSelected = this.value().substring(0, selectedView.beginIndex());
-			String selected = this.value().substring(selectedView.beginIndex(), selectedView.endIndex());
-			String afterSelected = this.value().substring(selectedView.endIndex());
+			int cursorPos = this.cursor();
+			int selectPos = this.selectCursor;
+			int minPos = Math.min(cursorPos, selectPos);
+			int maxPos = Math.max(cursorPos, selectPos);
+			int activePos = minPos;
+			String selectedText = this.getSelectedText();
+			this.setSelecting(false);
+			this.selectCursor = cursorPos;
 
-			// End each line with a closed tag, and begin each line with an opened tag
-			String newSelected = openTag + selected.replaceAll("\n", closeTag + "\n" + openTag) + closeTag;
-			int addedLength = newSelected.length() - selected.length();
-			int preInsertCursorPos = this.cursor();
-			int preInsertSelectCursorPos = this.selectCursor;
-			this.setValue(beforeSelected + newSelected + afterSelected);
-			this.seekCursor(Whence.ABSOLUTE, preInsertCursorPos + addedLength - closeTag.length());
-			this.selectCursor = preInsertSelectCursorPos + openTag.length();
+			// First open tag at beginning of selection
+			this.seekCursor(Whence.ABSOLUTE, activePos);
+			this.insertText(openTag);
+			activePos += openTag.length();
 
+			// All closing and opening tags for new lines in between selection
+			String[] newLineSplits = selectedText.split("\n");
+			if (newLineSplits.length > 1) {
+				for (int i = 0; i < newLineSplits.length; i++) {
+					String split = newLineSplits[i];
+					activePos += split.length();
+					if (i == newLineSplits.length - 1) break;
 
-			if (this.shouldTrackInputs()) {
-				this.textUndoHistory.addAction(
-					new SetValueUndoAction(this.value(), oldValue)
-				);
+					this.seekCursor(Whence.ABSOLUTE, activePos);
+					this.insertText(closeTag);
+					activePos += closeTag.length() + 1; // add 1 for new line character
+					this.seekCursor(Whence.ABSOLUTE, activePos);
+					this.insertText(openTag);
+					activePos += openTag.length();
+				}
+			} else {
+				activePos = maxPos + openTag.length();
 			}
+
+			// Final closing tag at end of selection
+			this.seekCursor(Whence.ABSOLUTE, activePos);
+			this.insertText(closeTag);
+			activePos += closeTag.length();
+
+			// Place cursors in convenient positions for user to verify all possibly affected lines :)
+			if (cursorPos > selectPos) { // cursor is right of select cursor
+				this.seekCursor(Whence.ABSOLUTE, activePos);
+				this.selectCursor = minPos;
+			} else { // cursor is left of select cursor, less likely option
+				this.seekCursor(Whence.ABSOLUTE, minPos);
+				this.selectCursor = activePos;
+			}
+
+			if (this.shouldTrackInputs()) this.finishGroupingTrackedInputs();
 		} else {
 			int preInsertCursorPos = this.cursor();
 			this.insertText(openTag + closeTag);
@@ -235,7 +266,11 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		int keyCode = event.key();
 		if (event.hasControlDown()) {
 			if (keyCode == InputConstants.KEY_Z) {
-				if (event.hasShiftDown()) this.redo(); // ctrl+shift+z -> redo
+				if (event.hasShiftDown()) {
+					this.setSelecting(false); // Prevent issues with characters magically disappearing because of jank
+					this.selectCursor = this.cursor();
+					this.redo(); // ctrl+shift+z -> redo
+				}
 				else this.undo(); // ctrl+z -> undo
 				return true;
 			} else if (keyCode == InputConstants.KEY_Y) {
@@ -274,7 +309,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	@Override
 	public void seekCursor(@NonNull Whence whence, int cursor) {
-		this.saveActiveActions();
+		if (!this.isGroupingTrackedInputs()) this.saveActiveActions();
 		super.seekCursor(whence, cursor);
 
 		int cursorLineIndex = this.getLineAtCursor();
@@ -525,6 +560,20 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		if (this.ticksSinceActiveActionUpdate == 40) {
 			this.saveActiveActions();
 		}
+	}
+
+	public boolean isGroupingTrackedInputs() {
+		return this.groupingTrackedInputs;
+	}
+
+	public void startGroupingTrackedInputs() {
+		this.saveActiveActions();
+		this.groupingTrackedInputs = true;
+	}
+
+	public void finishGroupingTrackedInputs() {
+		this.groupingTrackedInputs = false;
+		this.saveActiveActions();
 	}
 
 	public boolean shouldTrackInputs() {
