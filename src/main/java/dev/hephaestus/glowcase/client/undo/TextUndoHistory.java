@@ -51,4 +51,12 @@ public class TextUndoHistory {
 			this.present.redo(textField);
 		}
 	}
+
+	public boolean hasUndo() {
+		return this.present != null || !this.past.isEmpty();
+	}
+
+	public boolean hasRedo() {
+		return !this.future.isEmpty();
+	}
 }

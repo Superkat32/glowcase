@@ -2,6 +2,7 @@ package dev.hephaestus.glowcase.client.gui.widget.ingame.text;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.hephaestus.glowcase.client.undo.TextUndoHistory;
+import dev.hephaestus.glowcase.client.undo.action.GroupInsertTextUndoAction;
 import dev.hephaestus.glowcase.client.undo.action.InsertTextUndoAction;
 import dev.hephaestus.glowcase.client.undo.action.SetValueUndoAction;
 import dev.hephaestus.glowcase.util.TextJustify;
@@ -20,6 +21,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -52,11 +54,12 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public TextJustify textAlignment = TextJustify.CENTER;
 
 	public TextUndoHistory textUndoHistory = new TextUndoHistory();
+	// List of actions that are in progress, e.g. typing before space or deleting before typing again
+	public List<InsertTextUndoAction> activeActions = new ArrayList<>();
+	// Used to prevent issues when quickly switching between typing and backspacing
+	public boolean activeActionsHasSelections = false;
 	public boolean trackingInputs = false;
-	public String recentInputs = "";
-	public String recentDeletes = "";
-	public int recentPos = 0;
-	public int ticksSinceRecentInput = 0;
+	public int ticksSinceActiveActionUpdate = 0;
 
 	public FormattableMultilineTextField(Font font, List<Component> parsedLines, int x, int width, int sideAlignmentPadding, Consumer<List<Component>> parsedUpdateListener) {
 		super(font, width);
@@ -99,32 +102,48 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	}
 
 	public void trackInput(String input) {
-		if (input.length() > 1 || (this.hasSelection() && !this.recentInputs.isEmpty())) this.snapshotRecentInputs();
+		// Don't track deleting literally nothing for an empty value
+		if (input.isEmpty() && this.value().isEmpty()) return;
 
-		if (this.recentInputs.isEmpty()) this.recentPos = Math.min(this.cursor(), this.selectCursor);
-		this.recentInputs = this.recentInputs.concat(input);
-		this.recentDeletes = this.getSelectedText().concat(this.recentDeletes);
+		InsertTextUndoAction action = new InsertTextUndoAction(
+			input, this.getSelectedText(), this.cursor(), this.selectCursor
+		);
 
-		if (SNAPSHOT_ACTIVATING_CHARACTERS.contains(input)) this.snapshotRecentInputs();
+		// Prevent issues when quickly switching between typing and backspacing
+		if (this.hasSelection() && !this.activeActionsHasSelections) {
+			this.saveActiveActions();
+			this.activeActionsHasSelections = true;
+		} else if (!this.hasSelection() && this.activeActionsHasSelections) {
+			this.saveActiveActions();
+			this.activeActionsHasSelections = false;
+		}
 
-		this.ticksSinceRecentInput = 0;
+		this.activeActions.add(action);
+		// Save active actions when typing, e.g. between words
+		if (shouldSnapshotActiveActions(input)) this.saveActiveActions();
+
+		this.ticksSinceActiveActionUpdate = 0;
 	}
 
-	public void snapshotRecentInputs() {
-		if (this.recentInputs.isEmpty() && this.recentDeletes.isEmpty()) return;
+	public boolean shouldSnapshotActiveActions(String input) {
+		return SNAPSHOT_ACTIVATING_CHARACTERS.contains(input)
+			|| (this.hasSelection() && this.getSelectedText().length() >= 2);
+	}
+
+	public void saveActiveActions() {
+		if (this.activeActions.isEmpty()) return;
 		if (!this.shouldTrackInputs()) return;
 
 		this.textUndoHistory.addAction(
-			new InsertTextUndoAction(this.recentInputs, this.recentDeletes, this.recentPos)
+			new GroupInsertTextUndoAction(List.copyOf(this.activeActions))
 		);
 
-		this.clearRecentInputs();
+		this.clearActiveActions();
 	}
 
-	public void clearRecentInputs() {
-		this.recentInputs = "";
-		this.recentDeletes = "";
-		this.recentPos = 0;
+	public void clearActiveActions() {
+		this.activeActions.clear();
+		this.activeActionsHasSelections = false;
 	}
 
 	@Override
@@ -202,10 +221,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	public void deleteTextAt(int length, int position) {
 		this.seekCursor(Whence.ABSOLUTE, position);
-//		this.selectCursor = this.cursor() + length;
 		this.setTrackingInputs(false);
 		this.deleteText(length);
-//		this.insertText("");
 		this.setTrackingInputs(true);
 
 		this.seekCursor(Whence.ABSOLUTE, position);
@@ -257,7 +274,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	@Override
 	public void seekCursor(@NonNull Whence whence, int cursor) {
-		this.snapshotRecentInputs();
+		this.saveActiveActions();
 		super.seekCursor(whence, cursor);
 
 		int cursorLineIndex = this.getLineAtCursor();
@@ -485,31 +502,28 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	}
 
 	public void undo() {
-		this.snapshotRecentInputs();
+		this.saveActiveActions();
 		this.textUndoHistory.undo(this);
 	}
 
 	public boolean canUndo() {
-		return this.textUndoHistory.present != null
-			|| !this.textUndoHistory.past.isEmpty()
-			|| !this.recentDeletes.isEmpty()
-			|| !this.recentInputs.isEmpty();
+		return this.textUndoHistory.hasUndo() || !this.activeActions.isEmpty();
 	}
 
 	public void redo() {
-		this.snapshotRecentInputs();
+		this.saveActiveActions();
 		this.textUndoHistory.redo(this);
 	}
 
 	public boolean canRedo() {
-		return !this.textUndoHistory.future.isEmpty() && this.recentInputs.isEmpty();
+		return this.textUndoHistory.hasRedo() && this.activeActions.isEmpty();
 	}
 
 	public void tick() {
-		this.ticksSinceRecentInput++;
+		this.ticksSinceActiveActionUpdate++;
 
-		if (this.ticksSinceRecentInput == 40) {
-			this.snapshotRecentInputs();
+		if (this.ticksSinceActiveActionUpdate == 40) {
+			this.saveActiveActions();
 		}
 	}
 

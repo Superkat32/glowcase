@@ -2,26 +2,18 @@ package dev.hephaestus.glowcase.client.undo.action;
 
 import dev.hephaestus.glowcase.client.gui.widget.ingame.text.FormattableMultilineTextField;
 
-public class InsertTextUndoAction implements TextUndoAction {
-	public final String input;
-	public final String selected;
-	public final int position;
-
-	public InsertTextUndoAction(String input, String selected, int position) {
-		this.input = input;
-		this.selected = selected;
-		this.position = position;
-	}
-
+public record InsertTextUndoAction(String input, String selected, int cursor, int selectCursor) implements TextUndoAction {
 	@Override
 	public void undo(FormattableMultilineTextField textField) {
-		textField.deleteTextAt(this.input.length(), this.position);
-		if (!this.selected.isEmpty()) textField.insertTextAt(this.selected, this.position);
+		int targetPos = Math.min(this.cursor, this.selectCursor);
+		textField.deleteTextAt(this.input.length(), targetPos);
+		if (!this.selected.isEmpty()) textField.insertTextAt(this.selected, targetPos);
 	}
 
 	@Override
 	public void redo(FormattableMultilineTextField textField) {
-		if (!this.selected.isEmpty()) textField.deleteTextAt(this.selected.length(), this.position);
-		textField.insertTextAt(this.input, this.position);
+		int targetPos = Math.min(this.cursor, this.selectCursor);
+		if (!this.selected.isEmpty()) textField.deleteTextAt(this.selected.length(), targetPos);
+		textField.insertTextAt(this.input, targetPos);
 	}
 }

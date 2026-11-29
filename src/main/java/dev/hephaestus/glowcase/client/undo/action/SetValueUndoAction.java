@@ -2,15 +2,7 @@ package dev.hephaestus.glowcase.client.undo.action;
 
 import dev.hephaestus.glowcase.client.gui.widget.ingame.text.FormattableMultilineTextField;
 
-public class SetValueUndoAction implements TextUndoAction {
-	public final String newValue;
-	public final String oldValue;
-
-	public SetValueUndoAction(String newValue, String oldValue) {
-		this.newValue = newValue;
-		this.oldValue = oldValue;
-	}
-
+public record SetValueUndoAction(String newValue, String oldValue) implements TextUndoAction {
 	@Override
 	public void undo(FormattableMultilineTextField textField) {
 		textField.setTrackingInputs(false);

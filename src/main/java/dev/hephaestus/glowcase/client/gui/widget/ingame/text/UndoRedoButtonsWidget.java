@@ -129,7 +129,6 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 
 	public static class Builder {
 		private final GlowcaseMultilineEditBox editBox;
-
 		private int x, y, width, height;
 
 		private int buttonScales = 20;
