@@ -16,10 +16,12 @@ public class TextUndoHistory {
 	@Nullable
 	public TextUndoAction present = null;
 	public ArrayList<TextUndoAction> future = new ArrayList<>();
+	public int editorHash = 0;
 
 	public void addAction(TextUndoAction action) {
 		if (this.present != null) {
 			this.past.add(this.present);
+			if (this.past.size() >= MAX_UNDO_HISTORY) this.past.removeFirst();
 		}
 
 		this.present = action;
@@ -58,5 +60,9 @@ public class TextUndoHistory {
 
 	public boolean hasRedo() {
 		return !this.future.isEmpty();
+	}
+
+	public void setEditorHash(int hash) {
+		this.editorHash = hash;
 	}
 }

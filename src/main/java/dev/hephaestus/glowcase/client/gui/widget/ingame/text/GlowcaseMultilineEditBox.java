@@ -3,6 +3,7 @@ package dev.hephaestus.glowcase.client.gui.widget.ingame.text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.hephaestus.glowcase.Glowcase;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.IconButtonWidget;
+import dev.hephaestus.glowcase.client.undo.TextUndoHistory;
 import dev.hephaestus.glowcase.client.util.ColorUtil;
 import dev.hephaestus.glowcase.client.util.GuiGraphicsUtil;
 import dev.hephaestus.glowcase.util.TextJustify;
@@ -405,6 +406,11 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 		return this.formatTextField.canRedo();
 	}
 
+	public void checkAndSetUndoHistory(TextUndoHistory history) {
+		if (this.getValue().hashCode() != history.editorHash) return;
+		this.formatTextField.setUndoHistory(history);
+	}
+
 	@Override
 	public void setX(int x) {
 		super.setX(x);
@@ -415,6 +421,13 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	public void setY(int y) {
 		super.setY(y);
 		this.positionUndoRedoButtons();
+	}
+
+	public TextUndoHistory saveAndGetUndoHistory() {
+		this.formatTextField.saveActiveActions();
+		TextUndoHistory history = this.formatTextField.getTextUndoHistory();
+		history.setEditorHash(this.getValue().hashCode());
+		return history;
 	}
 
 	public static class Builder {

@@ -2,6 +2,7 @@ package dev.hephaestus.glowcase.client.gui.screen.ingame;
 
 import dev.hephaestus.glowcase.block.entity.HyperlinkBlockEntity;
 import dev.hephaestus.glowcase.block.entity.PopupBlockEntity;
+import dev.hephaestus.glowcase.client.GlowcaseClient;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.GlowcaseEditBox;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.color.HexColorEditBox;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.color.picker.ColorPickerWidget;
@@ -53,6 +54,7 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 			}
 		).build();
 		this.glowcaseEditBox.updateSettings(this.popupBlockEntity.color, true, this.popupBlockEntity.textAlignment);
+		this.glowcaseEditBox.checkAndSetUndoHistory(this.popupBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT));
 		this.undoRedoButtons = UndoRedoButtonsWidget.builder(this.glowcaseEditBox).build();
 
 		this.titleEntryWidget = new GlowcaseEditBox(this.font, this.width / 10, titleY, 8 * this.width / 10, 20, Component.empty());
@@ -144,5 +146,11 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 	@Override
 	GlowcaseMultilineEditBox getGlowcaseMultilineEditBox() {
 		return this.glowcaseEditBox;
+	}
+
+	@Override
+	public void onClose() {
+		super.onClose();
+		this.popupBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.saveAndGetUndoHistory());
 	}
 }

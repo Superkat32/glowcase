@@ -19,6 +19,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,6 +53,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public int selectCursorOverflowX = 0;
 	public TextJustify textAlignment = TextJustify.CENTER;
 
+	// FIXME - Pressing space multiple times creates multiple actions instead of combining them
 	public TextUndoHistory textUndoHistory = new TextUndoHistory();
 	// List of actions that are in progress, e.g. typing before space or deleting before typing again
 	public List<InsertTextUndoAction> activeActions = new ArrayList<>();
@@ -581,5 +583,13 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	public void setTrackingInputs(boolean tracking) {
 		this.trackingInputs = tracking;
+	}
+
+	public void setUndoHistory(TextUndoHistory history) {
+		this.textUndoHistory = history;
+	}
+
+	public TextUndoHistory getTextUndoHistory() {
+		return this.textUndoHistory;
 	}
 }

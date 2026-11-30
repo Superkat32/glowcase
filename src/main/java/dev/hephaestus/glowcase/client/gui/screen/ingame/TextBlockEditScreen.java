@@ -1,6 +1,7 @@
 package dev.hephaestus.glowcase.client.gui.screen.ingame;
 
 import dev.hephaestus.glowcase.block.entity.TextBlockEntity;
+import dev.hephaestus.glowcase.client.GlowcaseClient;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.AnchorPositionGridWidget;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.IconButtonWidget;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.SuggestionListWidget;
@@ -80,6 +81,11 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		).build();
 		this.glowcaseEditBox.updateSettings(this.textBlockEntity.color, this.textBlockEntity.shadow, this.textBlockEntity.textAlignment);
 		this.glowcaseEditBox.textField.seekCursor(Whence.ABSOLUTE, 0);
+		this.glowcaseEditBox.checkAndSetUndoHistory(this.textBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT));
+//		this.glowcaseEditBox.formatTextField.textUndoHistory = this.textBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT);
+//		if (this.glowcaseEditBox.formatTextField.value().hashCode() != this.glowcaseEditBox.formatTextField.textUndoHistory.editorHash) {
+//			this.glowcaseEditBox.formatTextField.textUndoHistory = new TextUndoHistory();
+//		}
 
 		this.addRenderableWidget(this.glowcaseEditBox);
 
@@ -398,6 +404,16 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 	@Override
 	public @Nullable CustomPacketPayload getUpdatePayload() {
 		return C2SEditTextBlock.of(textBlockEntity);
+	}
+
+	@Override
+	public void onClose() {
+		super.onClose();
+		this.textBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.saveAndGetUndoHistory());
+
+//		this.glowcaseEditBox.formatTextField.saveActiveActions();
+//		this.glowcaseEditBox.formatTextField.textUndoHistory.editorHash = this.glowcaseEditBox.formatTextField.value().hashCode();
+//		this.textBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.formatTextField.textUndoHistory);
 	}
 
 	// This is so cursed but it gives the best order of fonts given the amount of repetitive entries
