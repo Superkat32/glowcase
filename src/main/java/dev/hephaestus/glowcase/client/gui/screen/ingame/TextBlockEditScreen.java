@@ -82,10 +82,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		this.glowcaseEditBox.updateSettings(this.textBlockEntity.color, this.textBlockEntity.shadow, this.textBlockEntity.textAlignment);
 		this.glowcaseEditBox.textField.seekCursor(Whence.ABSOLUTE, 0);
 		this.glowcaseEditBox.checkAndSetUndoHistory(this.textBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT));
-//		this.glowcaseEditBox.formatTextField.textUndoHistory = this.textBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT);
-//		if (this.glowcaseEditBox.formatTextField.value().hashCode() != this.glowcaseEditBox.formatTextField.textUndoHistory.editorHash) {
-//			this.glowcaseEditBox.formatTextField.textUndoHistory = new TextUndoHistory();
-//		}
 
 		this.addRenderableWidget(this.glowcaseEditBox);
 
@@ -410,10 +406,6 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 	public void onClose() {
 		super.onClose();
 		this.textBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.saveAndGetUndoHistory());
-
-//		this.glowcaseEditBox.formatTextField.saveActiveActions();
-//		this.glowcaseEditBox.formatTextField.textUndoHistory.editorHash = this.glowcaseEditBox.formatTextField.value().hashCode();
-//		this.textBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.formatTextField.textUndoHistory);
 	}
 
 	// This is so cursed but it gives the best order of fonts given the amount of repetitive entries

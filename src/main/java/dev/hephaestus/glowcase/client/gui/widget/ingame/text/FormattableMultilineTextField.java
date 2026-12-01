@@ -57,6 +57,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public TextUndoHistory textUndoHistory = new TextUndoHistory();
 	// List of actions that are in progress, e.g. typing before space or deleting before typing again
 	public List<InsertTextUndoAction> activeActions = new ArrayList<>();
+	@Nullable
+	public Runnable undoStatusListener = null;
 	// Used to prevent issues when quickly switching between typing and backspacing
 	public boolean activeActionsHasSelections = false;
 	public boolean trackingInputs = false;
@@ -126,6 +128,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		if (shouldSnapshotActiveActions(input)) this.saveActiveActions();
 
 		this.ticksSinceActiveActionUpdate = 0;
+		this.onUndoStatusUpdate();
 	}
 
 	public boolean shouldSnapshotActiveActions(String input) {
@@ -143,11 +146,13 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		);
 
 		this.clearActiveActions();
+		this.onUndoStatusUpdate();
 	}
 
 	public void clearActiveActions() {
 		this.activeActions.clear();
 		this.activeActionsHasSelections = false;
+		this.onUndoStatusUpdate();
 	}
 
 	@Override
@@ -540,6 +545,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public void undo() {
 		this.saveActiveActions();
 		this.textUndoHistory.undo(this);
+		this.onUndoStatusUpdate();
 	}
 
 	public boolean canUndo() {
@@ -549,6 +555,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public void redo() {
 		this.saveActiveActions();
 		this.textUndoHistory.redo(this);
+		this.onUndoStatusUpdate();
 	}
 
 	public boolean canRedo() {
@@ -577,6 +584,10 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		this.saveActiveActions();
 	}
 
+	public void onUndoStatusUpdate() {
+		if (this.undoStatusListener != null) this.undoStatusListener.run();
+	}
+
 	public boolean shouldTrackInputs() {
 		return this.trackingInputs;
 	}
@@ -591,5 +602,9 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	public TextUndoHistory getTextUndoHistory() {
 		return this.textUndoHistory;
+	}
+
+	public void setUndoStatusListener(@Nullable Runnable undoStatusListener) {
+		this.undoStatusListener = undoStatusListener;
 	}
 }

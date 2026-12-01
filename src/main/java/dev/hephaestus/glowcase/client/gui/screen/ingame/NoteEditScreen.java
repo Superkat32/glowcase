@@ -93,7 +93,6 @@ public class NoteEditScreen extends TextEditorScreen {
 		int offset = 7;
 		int topPadding = 12;
 
-		// FIXME - overflow is super borken here
 		this.glowcaseEditBox = GlowcaseMultilineEditBox.builder(
 			this.font, this.lines,
 			this.width / 2 - BG_WIDTH / 2 + TXT_X_PADDING / 2, this.height / 2 - BG_HEIGHT / 2 + TXT_OFF_Y,
@@ -104,13 +103,10 @@ public class NoteEditScreen extends TextEditorScreen {
 			.setMaxLines(10)
 			.setLineHeight(9)
 			.setSideAlignmentPadding(0)
-			.setTextTopPadding(0)
-			.setUndoRedoLeftPadding(-1)
 			.setTruncateText(true)
 			.setOverflowArrowColor(NoteTextColorResource.TXT_COLOR)
 			.setInsetCursorColor(0xCC000000)
 			.setAppendCursorColor(NoteTextColorResource.TXT_COLOR)
-			.setUndoRedoColors(NoteTextColorResource.TXT_COLOR, NoteTextColorResource.UNDO_UNACTIVE_COLOR, true)
 			.build();
 		this.glowcaseEditBox.updateSettings(NoteTextColorResource.TXT_COLOR, false, this.textAlignment);
 		this.glowcaseEditBox.textField.seekCursor(Whence.ABSOLUTE, 0);
@@ -126,7 +122,6 @@ public class NoteEditScreen extends TextEditorScreen {
 			.setActiveColor(NoteTextColorResource.TXT_COLOR)
 			.setUnactiveColor(NoteTextColorResource.UNDO_UNACTIVE_COLOR)
 			.build();
-
 
 		this.initJustifyButtons(
 			this.width / 2 - BG_WIDTH / 2,

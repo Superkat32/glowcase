@@ -75,12 +75,13 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 			)
 		);
 
+		this.glowcaseEditBox.setUndoStatusListener(this::updateButtons);
+		this.updateButtons();
 		this.positionButtons();
 	}
 
 	@Override
 	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		this.updateButtons();
 		this.undoButton.extractRenderState(graphics, mouseX, mouseY, a);
 		this.redoButton.extractRenderState(graphics, mouseX, mouseY, a);
 	}
