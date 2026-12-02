@@ -118,16 +118,6 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 		// Debug - View edit regions depending on text alignment (red is center, green is left & right alignments)
 //		graphics.outline(this.getX() + 1, this.getY() + 1, this.getWidth() - 2, this.getHeight() - 2, ColorUtil.RED);
 //		graphics.outline(this.getX() + this.sideAlignmentPadding, this.getY() + 2, this.getWidth() - (this.sideAlignmentPadding * 2), this.getHeight() - 4, ColorUtil.GREEN);
-		if (this.formatTextField.ticksSinceActiveActionUpdate <= 80) { // debug don't worry lol
-			int ticks = this.formatTextField.ticksSinceActiveActionUpdate;
-			graphics.text(this.font, String.valueOf(Math.min(ticks, 40)),
-				this.getX() + 1, this.getY() + 3,
-				ColorUtil.withAlpha(
-					ticks >= 40 ? CommonColors.GRAY : CommonColors.LIGHT_GRAY,
-					ticks >= 50 ? 1f - ((ticks - 50f) / 50f) : 1f
-				)
-			);
-		}
 
 		// Render text lines
 		boolean insetCursor = false;
@@ -320,7 +310,7 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 
 	@Override
 	public int getInnerHeight() {
-		return this.textField.getLineCount() * this.lineHeight;
+		return (this.textField.getLineCount() + 1) * this.lineHeight + this.innerPadding();
 	}
 
 	public void tick() {

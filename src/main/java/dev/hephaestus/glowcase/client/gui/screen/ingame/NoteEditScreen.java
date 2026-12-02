@@ -91,12 +91,11 @@ public class NoteEditScreen extends TextEditorScreen {
 
 		// Widgets
 		int offset = 7;
-		int topPadding = 12;
 
 		this.glowcaseEditBox = GlowcaseMultilineEditBox.builder(
 			this.font, this.lines,
 			this.width / 2 - BG_WIDTH / 2 + TXT_X_PADDING / 2, this.height / 2 - BG_HEIGHT / 2 + TXT_OFF_Y,
-			BG_WIDTH - TXT_X_PADDING, BG_HEIGHT - TXT_OFF_Y * 2 + 5, // Adding 5 to prevent scroll
+			BG_WIDTH - TXT_X_PADDING, BG_HEIGHT - TXT_OFF_Y * 2 + 18, // Adding 18 to prevent scroll
 			parsedLines -> {
 				this.lines = parsedLines;
 			})
